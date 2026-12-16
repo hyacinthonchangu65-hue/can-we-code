@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151c">
+  <title>OKX Bot Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="login-screen" class="login-wrap hidden">
+    <form id="login-form" class="login-card">
+      <div class="brand-mark">◈</div>
+      <p class="eyebrow">BOT CONTROL CENTER <span class="mode-pill">DEMO</span></p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to your private trading dashboard.</p>
+      <label for="password">Dashboard password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="button primary full" type="submit">Sign in</button>
+      <p id="login-error" class="error-message" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Dashboard home"><span class="brand-mark">◈</span><span>Orbit<span class="brand-light">Trade</span></span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-screen="overview">Overview</button>
+        <button class="nav-link" data-screen="chart">Chart</button>
+        <button class="nav-link" data-screen="strategy">Strategy</button>
+        <button class="nav-link" data-screen="risk">Risk</button>
+        <button class="nav-link" data-screen="history">History &amp; logs</button>
+      </nav>
+      <div class="top-actions">
+        <span class="mode-pill">DEMO</span>
+        <span id="connection-indicator" class="connection"><i></i><span>Connecting</span></span>
+        <button id="logout-button" class="button quiet small">Log out</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">TRADING WORKSPACE</p>
+          <h1 id="page-title">Overview</h1>
+          <p id="page-description" class="muted">Your account and bot at a glance.</p>
+        </div>
+        <div class="bot-controls">
+          <span id="bot-status" class="status-tag stopped"><i></i>Stopped</span>
+          <button id="start-button" class="button primary">Start bot</button>
+          <button id="stop-button" class="button secondary">Stop</button>
+          <button id="emergency-button" class="button danger">Emergency stop</button>
+        </div>
+      </div>
+
+      <div id="global-error" class="notice error-notice hidden" role="alert"></div>
+      <div id="mode-warning" class="notice warning-notice hidden"></div>
+
+      <section id="screen-overview" class="screen active">
+        <div id="account-error" class="notice warning-notice hidden"></div>
+        <div class="metric-grid">
+          <article class="card metric-card">
+            <div class="metric-label">Account equity <span class="metric-symbol">↗</span></div>
+            <div id="account-equity" class="metric-value">—</div>
+            <div class="metric-foot">OKX account total</div>
+          </article>
+          <article class="card metric-card">
+            <div class="metric-label">Today's P/L <span class="metric-symbol">↗</span></div>
+            <div id="today-pnl" class="metric-value">—</div>
+            <div class="metric-foot">Realized P/L in USD / USDT</div>
+          </article>
+          <article class="card metric-card">
+            <div class="metric-label">Open positions <span class="metric-symbol">⌁</span></div>
+            <div id="position-count" class="metric-value">—</div>
+            <div class="metric-foot">Across your OKX account</div>
+          </article>
+          <article class="card metric-card">
+            <div class="metric-label">Bot status <span class="metric-symbol">◉</span></div>
+            <div id="overview-bot-status" class="metric-value">Stopped</div>
+            <div class="metric-foot">Trading runs only when started</div>
+          </article>
+        </div>
+
+        <div class="content-grid overview-grid">
+          <article class="card panel">
+            <div class="panel-heading">
+              <div><h2>Open positions</h2><p class="muted">Live positions reported by OKX</p></div>
+              <button id="refresh-button" class="button quiet small">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Instrument</th><th>Side</th><th>Size</th><th>Entry price</th><th>Unrealized P/L</th></tr></thead>
+                <tbody id="positions-body"><tr><td colspan="5" class="empty-state">Connect an OKX account to load positions.</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="card panel bot-panel">
+            <div class="panel-heading"><div><h2>Bot controls</h2><p class="muted">Execution is managed on this server.</p></div></div>
+            <div class="bot-summary">
+              <span class="pulse-icon">◉</span>
+              <div><strong id="bot-summary-state">Stopped</strong><p id="bot-summary-note" class="muted">The bot is not placing orders.</p></div>
+            </div>
+            <div class="divider"></div>
+            <p class="small-copy">Emergency stop halts the strategy and attempts to cancel open orders. It does <strong>not</strong> close positions.</p>
+            <button id="close-positions-button" class="button outline-danger full">Close all positions…</button>
+          </article>
+        </div>
+      </section>
+
+      <section id="screen-chart" class="screen">
+        <article class="card panel chart-panel">
+          <div class="panel-heading chart-controls">
+            <div><h2>Market chart</h2><p class="muted">Candles and fills from OKX.</p></div>
+            <div class="inline-controls">
+              <label class="sr-only" for="chart-pair">Trading pair</label>
+              <select id="chart-pair"><option>BTC-USDT</option><option>ETH-USDT</option><option>SOL-USDT</option></select>
+              <label class="sr-only" for="chart-timeframe">Timeframe</label>
+              <select id="chart-timeframe"><option value="1m">1 minute</option><option value="5m">5 minutes</option><option value="15m">15 minutes</option><option value="1H">1 hour</option><option value="4H">4 hours</option><option value="1D">1 day</option></select>
+              <button id="chart-refresh" class="button quiet small">Refresh</button>
+            </div>
+          </div>
+          <div id="chart-status" class="chart-status muted">Loading candles…</div>
+          <div class="chart-container"><canvas id="price-chart" aria-label="Price candlestick chart"></canvas></div>
+          <div class="chart-legend"><span><i class="legend-up"></i> Up</span><span><i class="legend-down"></i> Down</span><span>▲ Buy</span><span>▼ Sell</span><span class="muted">Markers show bot fills recorded by this dashboard.</span></div>
+        </article>
+      </section>
+
+      <section id="screen-strategy" class="screen">
+        <div class="content-grid settings-grid">
+          <article class="card panel">
+            <div class="panel-heading"><div><h2>Moving average crossover</h2><p class="muted">The bot checks closed candles for crossovers.</p></div></div>
+            <form id="strategy-form" class="settings-form">
+              <div class="form-row">
+                <label for="strategy-pair">Trading pair</label>
+                <input id="strategy-pair" name="inst_id" value="BTC-USDT" pattern="[A-Z0-9]+-USDT" required>
+                <span class="field-help">USDT-quoted spot pair, e.g. BTC-USDT</span>
+              </div>
+              <div class="form-two">
+                <div class="form-row"><label for="short-period">Short MA period</label><input id="short-period" name="short_period" type="number" min="2" max="200" value="9" required></div>
+                <div class="form-row"><label for="long-period">Long MA period</label><input id="long-period" name="long_period" type="number" min="3" max="200" value="21" required></div>
+              </div>
+              <div class="form-two">
+                <div class="form-row"><label for="strategy-timeframe">Candle timeframe</label><select id="strategy-timeframe" name="timeframe"><option value="1m">1 minute</option><option value="5m">5 minutes</option><option value="15m">15 minutes</option><option value="1H">1 hour</option><option value="4H">4 hours</option><option value="1D">1 day</option></select></div>
+                <div class="form-row"><label for="trade-size">Trade size (USDT)</label><input id="trade-size" name="trade_size_usdt" type="number" min="1" step="any" value="25" required></div>
+              </div>
+              <div class="notice info-notice">Settings are enforced by the backend. Stop the bot before saving changes.</div>
+              <button class="button primary" type="submit">Save strategy</button>
+            </form>
+          </article>
+          <aside class="card panel side-note">
+            <span class="note-icon">↗</span><h2>How it works</h2>
+            <p class="muted">A buy signal occurs when the short moving average crosses above the long average. A sell signal occurs on a downward cross.</p>
+            <p class="muted">The bot uses closed candles, checks risk limits before each order, and checks the order state with OKX before recording a fill.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="screen-risk" class="screen">
+        <div class="content-grid settings-grid">
+          <article class="card panel">
+            <div class="panel-heading"><div><h2>Risk limits</h2><p class="muted">Limits are checked by the server before trades.</p></div></div>
+            <form id="risk-form" class="settings-form">
+              <div class="form-row"><label for="max-position">Maximum position size (USDT)</label><input id="max-position" name="max_position_usdt" type="number" min="1" step="any" value="100" required><span class="field-help">Maximum total exposure for the configured pair.</span></div>
+              <div class="form-row"><label for="daily-loss">Daily loss limit (USDT)</label><input id="daily-loss" name="daily_loss_limit_usdt" type="number" min="1" step="any" value="25" required><span class="field-help">The bot stops when realized daily P/L reaches this loss.</span></div>
+              <div class="form-row"><label for="stop-loss">Stop loss (%)</label><input id="stop-loss" name="stop_loss_pct" type="number" min="0.1" max="50" step="0.1" value="2" required><span class="field-help">Applied to positions opened and tracked by this bot.</span></div>
+              <div class="notice warning-notice">No risk limit can guarantee against losses, slippage, or exchange outages.</div>
+              <button class="button primary" type="submit">Save risk limits</button>
+            </form>
+          </article>
+          <aside class="card panel side-note">
+            <span class="note-icon amber">!</span><h2>Emergency actions</h2>
+            <p class="muted">Emergency stop stops the bot and attempts to cancel open orders. Existing positions remain open.</p>
+            <p class="muted">Closing positions submits close requests to OKX. You will be asked to confirm before the request is sent.</p>
+            <button class="button outline-danger" id="risk-close-positions">Close all positions…</button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="screen-history" class="screen">
+        <article class="card panel">
+          <div class="panel-heading"><div><h2>Order history</h2><p class="muted">Orders submitted by this dashboard. A submitted order is not necessarily filled.</p></div><button id="history-refresh" class="button quiet small">Refresh</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Time</th><th>Instrument</th><th>Side</th><th>Size</th><th>State</th><th>Details</th></tr></thead><tbody id="orders-body"><tr><td colspan="6" class="empty-state">No recorded orders.</td></tr></tbody></table></div>
+        </article>
+        <article class="card panel log-panel">
+          <div class="panel-heading"><div><h2>Bot activity &amp; errors</h2><p class="muted">Recent actions, risk checks, and connection errors.</p></div></div>
+          <div id="events-list" class="events-list"><p class="empty-state">No activity recorded.</p></div>
+        </article>
+      </section>
+      <footer><span>OrbitTrade · Local dashboard</span><span>OKX API keys stay on the backend.</span></footer>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

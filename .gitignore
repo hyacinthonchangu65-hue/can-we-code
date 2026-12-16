@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+dashboard.sqlite3
+dashboard.sqlite3-shm
+dashboard.sqlite3-wal
